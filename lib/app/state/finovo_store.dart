@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/design_system.dart';
 import '../models/finovo_models.dart';
+import '../services/app_icon_service.dart';
 
 /// Release builds (e.g. `flutter build apk`) start clean with zero mock data.
 /// Override explicitly via `--dart-define=FINOVO_DEMO_DATA=false` or `true`.
@@ -17,6 +18,7 @@ class FinovoStore extends ChangeNotifier {
     : _monthlyBudget = seedDemoData ? 5000 : 0 {
     _categories = _defaultCategories(includeDemoBudgets: seedDemoData);
     _transactions = seedDemoData ? _seedTransactions() : <TransactionModel>[];
+    _loadActiveAppIcon();
   }
 
   static const int currentYear = 2026;
@@ -24,6 +26,7 @@ class FinovoStore extends ChangeNotifier {
 
   double _monthlyBudget;
   CurrencyOption _currency = CurrencyOption.inr;
+  FinovoAppIcon _appIcon = FinovoAppIcon.dark;
   bool _dailyReminder = true;
   StatsPeriod _statsPeriod = StatsPeriod.month;
   late List<CategoryModel> _categories;
@@ -32,6 +35,7 @@ class FinovoStore extends ChangeNotifier {
 
   double get monthlyBudget => _monthlyBudget;
   CurrencyOption get currency => _currency;
+  FinovoAppIcon get appIcon => _appIcon;
   bool get dailyReminder => _dailyReminder;
   StatsPeriod get statsPeriod => _statsPeriod;
   List<CategoryModel> get categories => List.unmodifiable(_categories);
@@ -210,6 +214,21 @@ class FinovoStore extends ChangeNotifier {
     if (next.code == _currency.code) return;
     _currency = next;
     notifyListeners();
+  }
+
+  Future<void> _loadActiveAppIcon() async {
+    final active = await FinovoAppIconService.getCurrentIcon();
+    if (active != _appIcon) {
+      _appIcon = active;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setAppIcon(FinovoAppIcon icon) async {
+    if (_appIcon == icon) return;
+    _appIcon = icon;
+    notifyListeners();
+    await FinovoAppIconService.setIcon(icon);
   }
 
   void setDailyReminder(bool enabled) {

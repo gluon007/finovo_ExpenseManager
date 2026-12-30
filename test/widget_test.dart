@@ -223,4 +223,28 @@ void main() {
     cleanStore.deleteCategory(firstId);
     expect(cleanStore.categories.length, initialCount - 1);
   });
+
+  testWidgets('Settings App Icon selector renders and switches all 4 styles', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const FinovoApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('App Icon'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark Mono'), findsOneWidget);
+    expect(find.text('Light Mono'), findsOneWidget);
+
+    await tester.tap(find.text('Light Mono'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('App icon changed to "Light Mono"'),
+      findsOneWidget,
+    );
+  });
 }

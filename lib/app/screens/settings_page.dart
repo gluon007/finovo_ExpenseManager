@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/design_system.dart';
 import '../models/finovo_models.dart';
+import '../services/app_icon_service.dart';
 import '../state/finovo_store.dart';
 import '../widgets/finovo_modals.dart';
 
@@ -55,6 +56,41 @@ class SettingsPage extends StatelessWidget {
                   isDark: themeController.isDark,
                   onChanged: themeController.setDark,
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(height: FinovoSpacing.lg),
+
+          // App Icon
+          const _SettingsSectionTitle(
+            icon: Icons.apps_rounded,
+            title: 'App Icon',
+          ),
+          const SizedBox(height: FinovoSpacing.xs),
+          FinovoCard(
+            padding: const EdgeInsets.all(FinovoSpacing.sm),
+            child: Row(
+              children: [
+                for (var i = 0; i < FinovoAppIcon.values.length; i++) ...[
+                  if (i > 0) const SizedBox(width: FinovoSpacing.xs),
+                  Expanded(
+                    child: _AppIconOption(
+                      option: FinovoAppIcon.values[i],
+                      isSelected: store.appIcon == FinovoAppIcon.values[i],
+                      onTap: () {
+                        final chosen = FinovoAppIcon.values[i];
+                        store.setAppIcon(chosen);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'App icon changed to "${chosen.label}"',
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -365,6 +401,89 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AppIconOption extends StatelessWidget {
+  const _AppIconOption({
+    required this.option,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final FinovoAppIcon option;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.finovoColors;
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AnimatedContainer(
+                duration: FinovoDurations.fast,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: FinovoRadii.lgAll,
+                  border: Border.all(
+                    color: isSelected ? colors.primaryGreen : colors.border,
+                    width: isSelected ? 2 : 1,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: FinovoRadii.mdAll,
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: Image.asset(
+                      option.assetPath,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+              if (isSelected)
+                Positioned(
+                  right: -4,
+                  top: -4,
+                  child: Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: colors.primaryGreen,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: colors.surface, width: 1.5),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.check_rounded,
+                      size: 11,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            option.label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: FinovoTypography.labelS.copyWith(
+              color: isSelected ? colors.primaryGreen : colors.textSecondary,
+              fontSize: 11,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
